@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="Painel de clima com previsão do tempo, gráficos e mapa meteorológico."
+    />
+
+    <title>Painel do Clima</title>
+
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+
+  <body>
+    <main class="dashboard">
+      <!-- Painel principal -->
+      <div class="dashboard-main">
+        <!-- Resumo do clima -->
+        <section class="weather-hero" aria-labelledby="greeting">
+          <header class="hero-header">
+            <h1 id="greeting">Olá, boas-vindas!</h1>
+
+            <div class="city-search">
+              <form id="search-form" class="search-form" role="search">
+                <label for="city-input" class="sr-only">Buscar cidade</label>
+                <input
+                  id="city-input"
+                  name="city"
+                  type="search"
+                  placeholder="Buscar cidade"
+                  autocomplete="off"
+                  maxlength="100"
+                  required
+                />
+                <button type="submit">Buscar</button>
+              </form>
+              <ul id="city-results" class="city-results" aria-label="Cidades encontradas" hidden></ul>
+            </div>
+          </header>
+
+          <div class="hero-clock">
+            <time id="current-time">--:--</time>
+            <p id="current-date">Carregando data…</p>
+          </div>
+
+          <div id="current-weather" class="hero-weather">
+            <div>
+              <p class="eyebrow">Clima atual</p>
+              <h2 id="city-name">Selecione uma cidade</h2>
+              <p id="weather-description">
+                Busque uma cidade para consultar o clima.
+              </p>
+              <p id="feels-like">Sensação térmica: --</p>
+            </div>
+
+            <span
+              id="hero-weather-icon"
+              class="hero-weather-icon"
+              aria-hidden="true"
+            >☁️</span>
+          </div>
+        </section>
+
+        <!-- Mensagens de carregamento e resultados -->
+        <p
+          id="status-message"
+          class="status-message"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></p>
+
+        <!-- Gráfico de temperatura -->
+        <section class="card hourly-card" aria-labelledby="hourly-title">
+          <header class="card-header">
+            <h2 id="hourly-title">Temperatura nas próximas 24 h</h2>
+            <p id="chart-location"></p>
+          </header>
+
+          <div class="chart-container">
+            <p class="chart-empty">Busque uma cidade para ver a previsão.</p>
+            <canvas
+              id="weather-chart"
+              role="img"
+              aria-label="Gráfico da previsão de temperatura"
+            >
+              Gráfico da previsão de temperatura para as próximas 24 horas.
+            </canvas>
+          </div>
+        </section>
+
+        <!-- Cards inferiores -->
+        <div class="dashboard-bottom">
+          <section
+            class="card rainfall-card"
+            aria-labelledby="rainfall-title"
+          >
+            <header class="card-header">
+              <h2 id="rainfall-title">Previsão de chuva</h2>
+              <span class="card-unit">mm</span>
+            </header>
+
+            <div class="chart-container">
+              <p class="chart-empty">Busque uma cidade para ver a previsão.</p>
+              <canvas
+                id="rainfall-chart"
+                role="img"
+                aria-label="Gráfico da previsão de volume de chuva"
+              >
+                Gráfico dos volumes diários de chuva previstos.
+              </canvas>
+            </div>
+          </section>
+
+          <section class="card map-card" aria-labelledby="map-title">
+            <header class="card-header">
+              <h2 id="map-title">Mapa meteorológico</h2>
+              <button id="map-view" class="text-button" type="button" hidden>Ver cidade</button>
+            </header>
+
+            <div
+              id="weather-map"
+              class="weather-map"
+              role="region"
+              aria-label="Mapa interativo de temperatura"
+            ></div>
+            <div class="map-toolbar">
+              <button id="map-temperature" class="text-button" type="button" aria-pressed="true">
+                Temperatura
+              </button>
+              <div id="map-legend" class="map-legend" aria-label="Escala de temperatura">
+                <span>−40</span>
+                <span class="map-legend-scale" aria-hidden="true"></span>
+                <span id="map-legend-max">30 °C</span>
+              </div>
+            </div>
+            <p id="map-status" class="map-status" role="status"></p>
+          </section>
+        </div>
+      </div>
+
+      <!-- Painel lateral -->
+      <aside class="dashboard-sidebar" aria-label="Resumo e previsão do tempo">
+        <header class="sidebar-header">
+          <span class="brand">Painel do clima</span>
+
+          <button
+            id="location-button"
+            class="location-button"
+            type="button"
+            aria-label="Buscar clima da minha localização"
+            title="Usar minha localização"
+          >
+            <span class="location-icon" aria-hidden="true"></span>
+          </button>
+        </header>
+
+        <!-- Temperatura e condições -->
+        <section class="weather-summary" aria-labelledby="summary-title">
+          <h2 id="summary-title" class="sr-only">Condições atuais</h2>
+
+          <span
+            id="summary-weather-icon"
+            class="summary-weather-icon"
+            aria-hidden="true"
+          >☁️</span>
+
+          <p id="current-temperature" class="current-temperature">-- °C</p>
+          <p id="summary-description">Aguardando localização</p>
+
+          <dl class="weather-details">
+            <div>
+              <dt>Vento</dt>
+              <dd id="wind-speed">-- km/h</dd>
+            </div>
+
+            <div>
+              <dt>Umidade</dt>
+              <dd id="humidity">--%</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Lista de previsões -->
+        <section class="forecast-section" aria-labelledby="forecast-title">
+          <header class="forecast-header">
+            <h2 id="forecast-title">Previsão do tempo</h2>
+            <label class="sr-only" for="temperature-unit">Unidade de temperatura</label>
+            <select id="temperature-unit" class="forecast-unit">
+              <option value="C">°C</option>
+              <option value="F">°F</option>
+            </select>
+          </header>
+
+          <div id="forecast-range" class="forecast-range" role="group" aria-label="Período da previsão">
+            <button type="button" data-days="3" aria-pressed="false" aria-controls="forecast">3 dias</button>
+            <button type="button" data-days="5" aria-pressed="true" aria-controls="forecast">5 dias</button>
+          </div>
+          <div id="forecast" class="forecast-list">
+            <p class="empty-state">
+              Busque uma cidade para ver a previsão.
+            </p>
+          </div>
+        </section>
+
+        <footer class="sidebar-footer">
+          <p>Dados meteorológicos: OpenWeather</p>
+        </footer>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
